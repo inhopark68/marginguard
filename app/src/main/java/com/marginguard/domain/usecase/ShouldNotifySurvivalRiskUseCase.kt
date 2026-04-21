@@ -1,13 +1,15 @@
 package com.marginguard.domain.usecase
 
 import com.marginguard.domain.model.SurvivalStatusSnapshot
+import com.marginguard.domain.repository.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ShouldNotifySurvivalRiskUseCase @Inject constructor() {
+class ShouldNotifySurvivalRiskUseCase @Inject constructor(
+    private val settingsRepository: SettingsRepository
+) {
     companion object {
-        private const val COOLDOWN_MILLIS = 5 * 60 * 1000L
         private const val MIN_SCORE_DROP = 5
     }
 
@@ -20,7 +22,8 @@ class ShouldNotifySurvivalRiskUseCase @Inject constructor() {
     ): Boolean {
         if (previous == null) return false
         val scoreDropEnough = (previous.score - current.score) >= MIN_SCORE_DROP
-        val cooldownPassed = now - lastNotifiedAt >= COOLDOWN_MILLIS
+        val cooldownMillis = settingsRepository.currentSettings().survivalAlertCooldownMinutes * 60 * 1000L
+        val cooldownPassed = now - lastNotifiedAt >= cooldownMillis
         return scoreDropEnough && cooldownPassed
     }
 

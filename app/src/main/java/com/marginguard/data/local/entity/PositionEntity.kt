@@ -1,11 +1,20 @@
 package com.marginguard.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "positions")
+@Entity(
+    tableName = "positions",
+    indices = [
+        Index(value = ["symbol"]),
+        Index(value = ["exchange"]),
+        Index(value = ["symbol", "exchange"])
+    ]
+)
 data class PositionEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0L,
     val symbol: String,
     val side: String,
     val entryPrice: Double,
@@ -15,5 +24,6 @@ data class PositionEntity(
     val marginUsed: Double,
     val takeProfitPrice: Double?,
     val stopLossPrice: Double?,
-    val exchange: String
+    val exchange: String,
+    val liquidationPrice: Double? = null
 )

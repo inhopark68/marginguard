@@ -5,15 +5,17 @@ import javax.inject.Singleton
 
 @Singleton
 class PriceTickMemoryStore @Inject constructor() {
-    private val previousPriceMap = mutableMapOf<String, Double>()
+    private val priceMap = mutableMapOf<String, Double>()
 
-    fun getPreviousPrice(symbol: String): Double? = previousPriceMap[symbol]
+    fun getPreviousPrice(symbol: String): Double? {
+        return priceMap[symbol.trim().uppercase()]
+    }
 
-    fun updatePrice(symbol: String, currentPrice: Double) {
-        previousPriceMap[symbol] = currentPrice
+    fun updatePrice(symbol: String, price: Double) {
+        priceMap[symbol.trim().uppercase()] = price
     }
 
     fun clear() {
-        previousPriceMap.clear()
+        priceMap.clear()
     }
 }

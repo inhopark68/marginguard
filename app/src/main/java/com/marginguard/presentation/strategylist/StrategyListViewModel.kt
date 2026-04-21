@@ -2,69 +2,67 @@ package com.marginguard.presentation.strategylist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.marginguard.domain.repository.AlertRepository
+import com.marginguard.domain.repository.StrategyRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 class StrategyListViewModel @Inject constructor(
-    private val alertRepository: AlertRepository
+    private val strategyRepository: StrategyRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StrategyListUiState())
     val uiState = _uiState.asStateFlow()
 
+    private var observeJob: Job? = null
+
     init {
-        observeAlerts()
+        observeStrategies()
     }
 
-    fun onEvent(event: StrategyListEvent) {
-        when (event) {
-            is StrategyListEvent.ToggleActive -> toggleActive(event.id, event.isActive)
-            is StrategyListEvent.DeleteClicked -> deleteAlert(event.id)
-            StrategyListEvent.ErrorMessageConsumed -> _uiState.update { it.copy(errorMessage = null) }
-        }
+    fun clearErrorMessage() {
+        _uiState.update { it.copy(errorMessage = null) }
     }
 
-    private fun observeAlerts() {
-        viewModelScope.launch {
-            alertRepository.observeAllAlerts()
+    private fun observeStrategies() {
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            strategyRepository.observeStrategies()
                 .catch { throwable ->
                     _uiState.update {
-                        it.copy(isLoading = false, errorMessage = throwable.message ?: "전략 목록을 불러오지 못했습니다.")
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = throwable.message ?: "전략 목록을 불러오지 못했습니다."
+                        )
                     }
                 }
-                .collect { alerts ->
-                    _uiState.value = StrategyListUiState(
-                        items = alerts.map { it.toListItemUiModel() },
-                        isLoading = false
-                    )
+                .collect { strategies ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = null,
+                            items = strategies.map { strategy ->
+                                StrategyListItemUiModel(
+                                    id = strategy.id,
+                                    title = strategy.title,
+                                    symbol = strategy.symbol,
+                                    triggerTypeText = strategy.triggerType,
+                                    triggerPriceText = strategy.triggerPrice.toString(),
+                                    isActiveText = if (strategy.isActive) "활성" else "비활성"
+                                )
+                            }
+                        )
+                    }
                 }
-        }
-    }
-
-    private fun toggleActive(id: Long, isActive: Boolean) {
-        viewModelScope.launch {
-            runCatching { alertRepository.setAlertActive(id, isActive) }
-                .onFailure { throwable ->
-                    _uiState.update { it.copy(errorMessage = throwable.message ?: "활성 상태 변경에 실패했습니다.") }
-                }
-        }
-    }
-
-    private fun deleteAlert(id: Long) {
-        viewModelScope.launch {
-            runCatching {
-                val alert = alertRepository.getAlertById(id) ?: return@runCatching
-                alertRepository.deleteAlert(alert)
-            }.onFailure { throwable ->
-                _uiState.update { it.copy(errorMessage = throwable.message ?: "전략 삭제에 실패했습니다.") }
-            }
         }
     }
 }

@@ -3,6 +3,7 @@ package com.marginguard.presentation.history
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,9 +19,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.marginguard.presentation.common.CommonTopAppBar
 
 @Composable
-fun AlertHistoryScreen(uiState: AlertHistoryUiState, onEvent: (AlertHistoryEvent) -> Unit) {
+fun AlertHistoryScreen(
+    uiState: AlertHistoryUiState,
+    onEvent: (AlertHistoryEvent) -> Unit,
+    onNavigateBack: () -> Unit,
+    onNavigateHome: () -> Unit
+) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(uiState.errorMessage) {
@@ -30,11 +37,22 @@ fun AlertHistoryScreen(uiState: AlertHistoryUiState, onEvent: (AlertHistoryEvent
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(hostState = snackbarHostState) }) { padding ->
+    Scaffold(
+        topBar = {
+            CommonTopAppBar(
+                title = "알림 기록",
+                onNavigateBack = onNavigateBack,
+                onNavigateHome = onNavigateHome
+            )
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { padding ->
         when {
             uiState.isLoading -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(padding),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
                     verticalArrangement = Arrangement.Center
                 ) {
                     CircularProgressIndicator(modifier = Modifier.padding(24.dp))
@@ -43,7 +61,10 @@ fun AlertHistoryScreen(uiState: AlertHistoryUiState, onEvent: (AlertHistoryEvent
 
             uiState.items.isEmpty() -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(24.dp),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text("아직 알림 기록이 없습니다.", style = MaterialTheme.typography.titleMedium)
@@ -53,11 +74,14 @@ fun AlertHistoryScreen(uiState: AlertHistoryUiState, onEvent: (AlertHistoryEvent
 
             else -> {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(uiState.items, key = { it.id }) { item ->
-                        Card(modifier = Modifier.fillParentMaxWidth()) {
+                        Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(item.symbol, style = MaterialTheme.typography.titleMedium)
                                 Text(item.triggeredAtText)

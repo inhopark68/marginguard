@@ -6,12 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface PortfolioRepository {
     fun observePositions(): Flow<List<Position>>
-    fun observePortfolio(): Flow<Portfolio>
-
+    fun observePortfolio(): Flow<Portfolio?>
+    suspend fun getPortfolio(): Portfolio?
+    suspend fun upsertPortfolio(portfolio: Portfolio)
     suspend fun insertPosition(position: Position)
     suspend fun updatePosition(position: Position)
     suspend fun deletePosition(positionId: Long)
-
-    suspend fun updateMarkPrice(symbol: String, markPrice: Double)
-    suspend fun savePortfolio(portfolio: Portfolio)
 }

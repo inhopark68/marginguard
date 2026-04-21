@@ -1,6 +1,7 @@
 package com.marginguard.domain.usecase
 
 import javax.inject.Inject
+import com.marginguard.domain.model.Position
 
 class ValidateScenarioAlertInputUseCase @Inject constructor() {
     operator fun invoke(

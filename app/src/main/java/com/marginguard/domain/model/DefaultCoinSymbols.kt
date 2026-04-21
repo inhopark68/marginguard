@@ -1,0 +1,33 @@
+package com.marginguard.domain.model
+
+val DefaultCoinSymbols = listOf(
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "DOGEUSDT",
+    "AVAXUSDT",
+    "LINKUSDT",
+    "DOTUSDT",
+    "TRXUSDT",
+    "MATICUSDT",
+    "LTCUSDT",
+    "BCHUSDT",
+    "ATOMUSDT",
+    "ETCUSDT",
+    "UNIUSDT",
+    "FILUSDT",
+    "APTUSDT",
+    "ARBUSDT",
+    "OPUSDT",
+    "SUIUSDT",
+    "SEIUSDT",
+    "NEARUSDT",
+    "INJUSDT",
+    "PEPEUSDT",
+    "1000PEPEUSDT",
+    "WIFUSDT",
+    "BONKUSDT"
+)

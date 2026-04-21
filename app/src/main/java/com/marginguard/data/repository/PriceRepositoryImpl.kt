@@ -2,43 +2,56 @@ package com.marginguard.data.repository
 
 import com.marginguard.data.local.dao.PositionDao
 import com.marginguard.data.remote.websocket.PriceWebSocketClient
-import com.marginguard.domain.engine.ScenarioAlertEngine
+import com.marginguard.domain.model.PriceTick
 import com.marginguard.domain.repository.PriceRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 @Singleton
 class PriceRepositoryImpl @Inject constructor(
-    private val webSocketClient: PriceWebSocketClient,
     private val positionDao: PositionDao,
-    private val scenarioAlertEngine: ScenarioAlertEngine
+    private val priceWebSocketClient: PriceWebSocketClient
 ) : PriceRepository {
 
-    private val scope = CoroutineScope(Dispatchers.IO)
+    private val ticks = MutableSharedFlow<PriceTick>(extraBufferCapacity = 64)
     private var currentSymbols: List<String> = emptyList()
 
+    override suspend fun updateMarkPrice(symbol: String, markPrice: Double) {
+        positionDao.updateMarkPrice(
+            symbol = symbol,
+            markPrice = markPrice
+        )
+    }
+
     override fun startPriceStream(symbols: List<String>) {
-        val normalized = symbols.distinct().sorted()
+        val normalized = symbols
+            .map { it.trim().uppercase() }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+
         if (normalized == currentSymbols) return
-
         currentSymbols = normalized
-        webSocketClient.disconnect()
 
-        if (normalized.isEmpty()) return
+        if (normalized.isEmpty()) {
+            stop()
+            return
+        }
 
-        webSocketClient.connect(normalized) { tick ->
-            scope.launch {
-                positionDao.updateMarkPrice(tick.symbol, tick.currentPrice)
-                scenarioAlertEngine.onPriceUpdate(tick)
-            }
+        priceWebSocketClient.connect(normalized) { tick ->
+            ticks.tryEmit(tick)
         }
     }
 
     override fun stop() {
         currentSymbols = emptyList()
-        webSocketClient.disconnect()
+        priceWebSocketClient.disconnect()
+    }
+
+    override fun observePriceTicks(): Flow<PriceTick> {
+        return ticks.asSharedFlow()
     }
 }

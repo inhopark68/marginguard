@@ -1,8 +1,9 @@
 package com.marginguard.domain.model
 
 data class Portfolio(
-    val totalAsset: Double = 0.0,
-    val availableMargin: Double = 0.0,
-    val usedMargin: Double = 0.0,
-    val bonusBalance: Double = 0.0
+    val id: Long = 0L,
+    val totalAsset: Double,
+    val availableMargin: Double,
+    val usedMargin: Double,
+    val bonusBalance: Double
 )

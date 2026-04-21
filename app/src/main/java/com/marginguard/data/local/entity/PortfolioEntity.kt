@@ -5,7 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "portfolio")
 data class PortfolioEntity(
-    @PrimaryKey val id: Int = 1,
+    @PrimaryKey
+    val id: Long = 1L,
     val totalAsset: Double,
     val availableMargin: Double,
     val usedMargin: Double,

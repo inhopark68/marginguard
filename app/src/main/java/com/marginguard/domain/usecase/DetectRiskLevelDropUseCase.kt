@@ -3,6 +3,7 @@ package com.marginguard.domain.usecase
 import com.marginguard.domain.model.SurvivalRiskLevel
 import com.marginguard.domain.model.SurvivalStatusSnapshot
 import javax.inject.Inject
+import com.marginguard.domain.model.Position
 
 class DetectRiskLevelDropUseCase @Inject constructor() {
     operator fun invoke(previous: SurvivalStatusSnapshot?, current: SurvivalStatusSnapshot): Boolean {

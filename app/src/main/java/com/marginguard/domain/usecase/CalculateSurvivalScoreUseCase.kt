@@ -5,11 +5,13 @@ import com.marginguard.domain.model.Position
 import com.marginguard.domain.model.ShockScenario
 import com.marginguard.domain.model.SurvivalResult
 import com.marginguard.domain.model.SurvivalRiskLevel
+import com.marginguard.domain.repository.SettingsRepository
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
 class CalculateSurvivalScoreUseCase @Inject constructor(
-    private val simulateShockScenarioUseCase: SimulateShockScenarioUseCase
+    private val simulateShockScenarioUseCase: SimulateShockScenarioUseCase,
+    private val settingsRepository: SettingsRepository
 ) {
     operator fun invoke(portfolio: Portfolio, positions: List<Position>): SurvivalResult {
         var maxBufferPercent = 0.0
@@ -27,10 +29,11 @@ class CalculateSurvivalScoreUseCase @Inject constructor(
         }
 
         val score = ((maxBufferPercent / 30.0) * 100.0).roundToInt().coerceIn(0, 100)
+        val settings = settingsRepository.currentSettings()
         val level = when {
-            score >= 70 -> SurvivalRiskLevel.SAFE
-            score >= 40 -> SurvivalRiskLevel.CAUTION
-            score >= 20 -> SurvivalRiskLevel.DANGER
+            score >= settings.survivalCautionThreshold -> SurvivalRiskLevel.SAFE
+            score >= settings.survivalDangerThreshold -> SurvivalRiskLevel.CAUTION
+            score > settings.survivalCriticalThreshold -> SurvivalRiskLevel.DANGER
             else -> SurvivalRiskLevel.CRITICAL
         }
         val message = when (level) {

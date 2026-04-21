@@ -7,6 +7,8 @@ import com.marginguard.data.local.dao.AlertHistoryDao
 import com.marginguard.data.local.dao.PortfolioDao
 import com.marginguard.data.local.dao.PositionDao
 import com.marginguard.data.local.dao.ScenarioAlertDao
+import com.marginguard.data.local.dao.StrategyDao
+import com.marginguard.data.local.migration.AppMigrations
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,15 +19,33 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
+
     @Provides
     @Singleton
-    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "margin_guard.db")
-            .fallbackToDestructiveMigration()
+    fun provideDatabase(
+        @ApplicationContext context: Context
+    ): AppDatabase {
+        return Room.databaseBuilder(
+            context,
+            AppDatabase::class.java,
+            "app_database"
+        )
+            .addMigrations(AppMigrations.MIGRATION_1_2)
             .build()
+    }
 
-    @Provides fun providePositionDao(database: AppDatabase): PositionDao = database.positionDao()
-    @Provides fun providePortfolioDao(database: AppDatabase): PortfolioDao = database.portfolioDao()
-    @Provides fun provideScenarioAlertDao(database: AppDatabase): ScenarioAlertDao = database.scenarioAlertDao()
-    @Provides fun provideAlertHistoryDao(database: AppDatabase): AlertHistoryDao = database.alertHistoryDao()
+    @Provides
+    fun provideStrategyDao(database: AppDatabase): StrategyDao = database.strategyDao()
+
+    @Provides
+    fun provideAlertHistoryDao(database: AppDatabase): AlertHistoryDao = database.alertHistoryDao()
+
+    @Provides
+    fun providePortfolioDao(database: AppDatabase): PortfolioDao = database.portfolioDao()
+
+    @Provides
+    fun providePositionDao(database: AppDatabase): PositionDao = database.positionDao()
+
+    @Provides
+    fun provideScenarioAlertDao(database: AppDatabase): ScenarioAlertDao = database.scenarioAlertDao()
 }

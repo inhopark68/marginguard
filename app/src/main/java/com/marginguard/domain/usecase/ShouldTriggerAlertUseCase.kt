@@ -2,13 +2,12 @@ package com.marginguard.domain.usecase
 
 import com.marginguard.domain.model.AlertHistory
 import com.marginguard.domain.model.ScenarioAlert
+import com.marginguard.domain.repository.SettingsRepository
 import javax.inject.Inject
 
-class ShouldTriggerAlertUseCase @Inject constructor() {
-    companion object {
-        private const val DEFAULT_COOLDOWN_MILLIS = 3 * 60 * 1000L
-    }
-
+class ShouldTriggerAlertUseCase @Inject constructor(
+    private val settingsRepository: SettingsRepository
+) {
     operator fun invoke(
         alert: ScenarioAlert,
         lastHistory: AlertHistory?,
@@ -17,6 +16,8 @@ class ShouldTriggerAlertUseCase @Inject constructor() {
         if (!alert.isActive) return false
         if (lastHistory == null) return true
         if (!alert.repeatEnabled) return false
-        return now - lastHistory.triggeredAt >= DEFAULT_COOLDOWN_MILLIS
+
+        val cooldownMillis = settingsRepository.currentSettings().survivalAlertCooldownMinutes * 60_000L
+        return now - lastHistory.triggeredAt >= cooldownMillis
     }
 }

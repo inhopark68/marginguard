@@ -12,6 +12,9 @@ interface PortfolioDao {
     @Query("SELECT * FROM portfolio WHERE id = 1")
     fun observePortfolio(): Flow<PortfolioEntity?>
 
+    @Query("SELECT * FROM portfolio WHERE id = 1")
+    suspend fun getPortfolio(): PortfolioEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(portfolio: PortfolioEntity)
 }

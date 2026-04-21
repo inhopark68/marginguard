@@ -16,7 +16,7 @@ object AlertSnoozeScheduler {
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            (scenarioId * 1000 + alertId).toInt(),
+            stableRequestCode(scenarioId, alertId),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -28,4 +28,6 @@ object AlertSnoozeScheduler {
             pendingIntent
         )
     }
+
+    private fun stableRequestCode(vararg parts: Long): Int = parts.contentHashCode()
 }

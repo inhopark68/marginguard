@@ -2,6 +2,7 @@ package com.marginguard.domain.usecase
 
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.marginguard.domain.model.Position
 
 @Singleton
 class ShouldProcessTickUseCase @Inject constructor() {

@@ -23,14 +23,17 @@ class CalculateRiskContributionUseCase @Inject constructor() {
         val raw = positions.mapNotNull { position ->
             val beta = betaMap[position.symbol] ?: 1.5
             val stressMovePercent = baseShockPercent * beta
+
             val stressedPrice = when (position.side) {
-                PositionSide.LONG -> position.markPrice * (1 - stressMovePercent / 100.0)
-                PositionSide.SHORT -> position.markPrice * (1 + stressMovePercent / 100.0)
+                "LONG" -> position.markPrice * (1 - stressMovePercent / 100.0)
+                "SHORT" -> position.markPrice * (1 + stressMovePercent / 100.0)
+                else -> return@mapNotNull null
             }
 
             val pnlDelta = when (position.side) {
-                PositionSide.LONG -> (stressedPrice - position.markPrice) * position.quantity
-                PositionSide.SHORT -> (position.markPrice - stressedPrice) * position.quantity
+                "LONG" -> (stressedPrice - position.markPrice) * position.quantity
+                "SHORT" -> (position.markPrice - stressedPrice) * position.quantity
+                else -> return@mapNotNull null
             }
 
             val estimatedLoss = abs(pnlDelta).takeIf { pnlDelta < 0 } ?: 0.0
@@ -46,9 +49,15 @@ class CalculateRiskContributionUseCase @Inject constructor() {
 
         return raw
             .map { (position, estimatedLoss, stressMovePercent) ->
+                val sideEnum = when (position.side) {
+                    "LONG" -> PositionSide.LONG
+                    "SHORT" -> PositionSide.SHORT
+                    else -> PositionSide.LONG
+                }
+
                 RiskContribution(
                     symbol = position.symbol,
-                    side = position.side,
+                    side = sideEnum,
                     estimatedLoss = estimatedLoss,
                     contributionPercent = estimatedLoss / totalLoss * 100.0,
                     stressMovePercent = stressMovePercent

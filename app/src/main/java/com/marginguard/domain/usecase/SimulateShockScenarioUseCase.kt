@@ -1,7 +1,6 @@
 package com.marginguard.domain.usecase
 
 import com.marginguard.domain.model.Position
-import com.marginguard.domain.model.PositionSide
 import com.marginguard.domain.model.ShockScenario
 import javax.inject.Inject
 
@@ -13,15 +12,19 @@ class SimulateShockScenarioUseCase @Inject constructor() {
         "SOLUSDT" to 1.8
     )
 
-    operator fun invoke(positions: List<Position>, scenario: ShockScenario): Double {
+    operator fun invoke(
+        positions: List<Position>,
+        scenario: ShockScenario
+    ): Double {
         return positions.sumOf { position ->
             val beta = betaMap[position.symbol] ?: 1.5
             val estimatedMovePercent = scenario.shockPercent * beta
             val shockedPrice = position.markPrice * (1 + estimatedMovePercent / 100.0)
 
             when (position.side) {
-                PositionSide.LONG -> (shockedPrice - position.entryPrice) * position.quantity
-                PositionSide.SHORT -> (position.entryPrice - shockedPrice) * position.quantity
+                "LONG" -> (shockedPrice - position.entryPrice) * position.quantity
+                "SHORT" -> (position.entryPrice - shockedPrice) * position.quantity
+                else -> 0.0
             }
         }
     }

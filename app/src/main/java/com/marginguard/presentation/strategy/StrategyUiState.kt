@@ -1,22 +1,25 @@
 package com.marginguard.presentation.strategy
 
-import com.marginguard.domain.model.ActionType
-import com.marginguard.domain.model.AlertTriggerType
+import com.marginguard.domain.model.MarketType
 
 data class StrategyUiState(
-    val alertId: Long? = null,
-    val isEditMode: Boolean = false,
-    val isActive: Boolean = true,
-    val symbol: String = "BTCUSDT",
-    val triggerType: AlertTriggerType = AlertTriggerType.ABOVE,
+    val strategyId: Long? = null,
+    val isLoading: Boolean = false,
+    val isSymbolLoading: Boolean = false,
+    val marketType: MarketType = MarketType.SPOT,
+    val symbol: String = "",
+    val symbolQuery: String = "",
+    val availableSymbols: List<String> = emptyList(),
+    val filteredSymbols: List<String> = emptyList(),
+    val triggerType: String = "PRICE_ABOVE",
     val triggerPriceInput: String = "",
     val titleInput: String = "",
     val messageInput: String = "",
-    val actionType: ActionType = ActionType.TAKE_PROFIT,
+    val actionType: String = "ALERT_ONLY",
     val actionPercentInput: String = "",
     val repeatEnabled: Boolean = false,
-    val isLoading: Boolean = false,
-    val isSaving: Boolean = false,
+    val currentPriceText: String = "",
+    val isPriceRefreshing: Boolean = false,
     val saveSuccess: Boolean = false,
     val errorMessage: String? = null
 )

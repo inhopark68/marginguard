@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.marginguard.domain.model.Position
 
 @HiltViewModel
 class AlertHistoryViewModel @Inject constructor(

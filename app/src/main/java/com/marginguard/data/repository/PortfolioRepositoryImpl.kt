@@ -2,27 +2,40 @@ package com.marginguard.data.repository
 
 import com.marginguard.data.local.dao.PortfolioDao
 import com.marginguard.data.local.dao.PositionDao
+import com.marginguard.data.local.entity.PortfolioEntity
+import com.marginguard.data.mapper.toDomain
+import com.marginguard.data.mapper.toEntity
 import com.marginguard.domain.model.Portfolio
 import com.marginguard.domain.model.Position
 import com.marginguard.domain.repository.PortfolioRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
 class PortfolioRepositoryImpl @Inject constructor(
-    private val positionDao: PositionDao,
-    private val portfolioDao: PortfolioDao
+    private val portfolioDao: PortfolioDao,
+    private val positionDao: PositionDao
 ) : PortfolioRepository {
 
-    override fun observePositions(): Flow<List<Position>> =
-        positionDao.observePositions().map { list -> list.map { it.toDomain() } }
-
-    override fun observePortfolio(): Flow<Portfolio> =
-        portfolioDao.observePortfolio().map { entity ->
-            entity?.toDomain() ?: Portfolio()
+    override fun observePositions(): Flow<List<Position>> {
+        return positionDao.observePositions().map { entities ->
+            entities.map { it.toDomain() }
         }
+    }
+
+    override fun observePortfolio(): Flow<Portfolio?> {
+        return portfolioDao.observePortfolio().map { entity ->
+            entity?.toDomain()
+        }
+    }
+
+    override suspend fun getPortfolio(): Portfolio? {
+        return portfolioDao.getPortfolio()?.toDomain()
+    }
+
+    override suspend fun upsertPortfolio(portfolio: Portfolio) {
+        portfolioDao.upsert(portfolio.toEntity())
+    }
 
     override suspend fun insertPosition(position: Position) {
         positionDao.insert(position.toEntity())
@@ -33,14 +46,21 @@ class PortfolioRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deletePosition(positionId: Long) {
-        positionDao.delete(positionId)
+        positionDao.deleteById(positionId)
     }
 
-    override suspend fun updateMarkPrice(symbol: String, markPrice: Double) {
-        positionDao.updateMarkPrice(symbol, markPrice)
-    }
-
-    override suspend fun savePortfolio(portfolio: Portfolio) {
-        portfolioDao.upsert(portfolio.toEntity())
+    suspend fun ensureDefaultPortfolio() {
+        val existingPortfolio = portfolioDao.getPortfolio()
+        if (existingPortfolio == null) {
+            portfolioDao.upsert(
+                PortfolioEntity(
+                    id = 1L,
+                    totalAsset = 0.0,
+                    availableMargin = 0.0,
+                    usedMargin = 0.0,
+                    bonusBalance = 0.0
+                )
+            )
+        }
     }
 }

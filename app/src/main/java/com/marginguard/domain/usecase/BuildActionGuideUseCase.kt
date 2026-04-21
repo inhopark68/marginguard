@@ -3,6 +3,7 @@ package com.marginguard.domain.usecase
 import com.marginguard.domain.model.ActionType
 import com.marginguard.domain.model.ScenarioAlert
 import javax.inject.Inject
+import com.marginguard.domain.model.Position
 
 class BuildActionGuideUseCase @Inject constructor() {
     operator fun invoke(alert: ScenarioAlert): String {

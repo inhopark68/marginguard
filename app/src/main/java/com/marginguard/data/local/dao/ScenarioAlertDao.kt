@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ScenarioAlertDao {
+
     @Query("SELECT * FROM scenario_alerts WHERE isActive = 1 ORDER BY id DESC")
     fun observeActiveAlerts(): Flow<List<ScenarioAlertEntity>>
 
@@ -26,9 +27,9 @@ interface ScenarioAlertDao {
     @Delete
     suspend fun delete(alert: ScenarioAlertEntity)
 
-    @Query("UPDATE scenario_alerts SET isActive = :isActive WHERE id = :id")
-    suspend fun updateActive(id: Long, isActive: Boolean)
+    @Query("UPDATE scenario_alerts SET isActive = :isActive WHERE id = :alertId")
+    suspend fun setActive(alertId: Long, isActive: Boolean)
 
-    @Query("SELECT * FROM scenario_alerts WHERE id = :id LIMIT 1")
-    suspend fun getById(id: Long): ScenarioAlertEntity?
+    @Query("SELECT * FROM scenario_alerts WHERE id = :alertId LIMIT 1")
+    suspend fun getById(alertId: Long): ScenarioAlertEntity?
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.marginguard.domain.notification.AlertNotifier
 import com.marginguard.domain.repository.AlertRepository
+import com.marginguard.domain.repository.SettingsRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +17,7 @@ class AlertActionReceiver : BroadcastReceiver() {
 
     @Inject lateinit var alertRepository: AlertRepository
     @Inject lateinit var alertNotifier: AlertNotifier
+    @Inject lateinit var settingsRepository: SettingsRepository
 
     override fun onReceive(context: Context, intent: Intent) {
         val scenarioId = intent.getLongExtra(AlertAction.EXTRA_SCENARIO_ID, -1L)
@@ -39,7 +41,8 @@ class AlertActionReceiver : BroadcastReceiver() {
                 AlertAction.ACTION_SNOOZE -> {
                     alertRepository.updateLatestHistoryAction(scenarioId, "SNOOZED")
                     alertNotifier.cancel(alertId)
-                    AlertSnoozeScheduler.schedule(context, scenarioId, alertId, 10)
+                    val snoozeMinutes = settingsRepository.currentSettings().defaultSnoozeMinutes
+                    AlertSnoozeScheduler.schedule(context, scenarioId, alertId, snoozeMinutes)
                 }
             }
         }
